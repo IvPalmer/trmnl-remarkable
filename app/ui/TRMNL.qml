@@ -342,7 +342,7 @@ Rectangle {
                 if (imageIsNew) tapSheet.imageChanged()
                 root.dashboardSource = data.path
                 root.dashboardAvailable = true
-                panelRefreshDelay.restart()
+                dashboardRefresh.arm()   // remarkable-ai: after the new image has drawn, not before
                 root.offline = !!data.cached
             } else if (type === 103) { root.statusText = data.message || ""; root.offline = false }
             else if (type === 104) { root.statusText = data.message || "Error"; root.offline = true }
@@ -437,6 +437,12 @@ Rectangle {
             mipmap: true
             cache: false
             asynchronous: true
+        }
+        // remarkable-ai: the full refresh for a new image waits for it to draw.
+        DashboardRefresh {
+            id: dashboardRefresh
+            status: dashboard.status
+            onRefresh: { if (!root.requestNativeFullRefresh()) root.fallbackCleanScreen() }
         }
 
         // remarkable-ai: tap regions over the painted image, same box and fill
