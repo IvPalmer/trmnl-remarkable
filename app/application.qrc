@@ -7,5 +7,6 @@
     <file>ui/ChargingMode.qml</file>
     <file>ui/BatteryNudge.qml</file>
     <file>ui/DashboardRefresh.qml</file>
+    <file>ui/DisplayOrientation.qml</file>
   </qresource>
 </RCC>
