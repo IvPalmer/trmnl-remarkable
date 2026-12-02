@@ -6,5 +6,6 @@
     <file>ui/TapSheet.qml</file>
     <file>ui/ChargingMode.qml</file>
     <file>ui/BatteryNudge.qml</file>
+    <file>ui/DashboardRefresh.qml</file>
   </qresource>
 </RCC>
