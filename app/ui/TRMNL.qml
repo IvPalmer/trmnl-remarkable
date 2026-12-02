@@ -409,12 +409,24 @@ Rectangle {
         }
     }
 
+    // remarkable-ai: "auto" follows the shape of the dashboard image once it has
+    // loaded; the Today view below turns with the dashboard.
+    DisplayOrientation {
+        id: displayOrientation
+        mode: root.appConfig.orientation || "auto"
+        status: dashboard.status
+        sourceWidth: dashboard.sourceSize.width
+        sourceHeight: dashboard.sourceSize.height
+        viewWidth: root.width
+        viewHeight: root.height
+    }
+
     Item {
         id: displayArea
         anchors.centerIn: parent
-        width: root.appConfig.orientation === "landscape" ? root.height : root.width
-        height: root.appConfig.orientation === "landscape" ? root.width : root.height
-        rotation: root.appConfig.orientation === "landscape" ? 90 : 0
+        width: displayOrientation.rotated ? root.height : root.width
+        height: displayOrientation.rotated ? root.width : root.height
+        rotation: displayOrientation.rotation
 
         // remarkable-ai: white behind the image, so the inset below and the
         // fit bands read as page margin rather than as a grey frame.
@@ -526,9 +538,9 @@ Rectangle {
         z: 5 // above the corner hotspots whatever order siblings end up in (a merge may reorder)
         anchors.centerIn: parent
         visible: root.todayVisible
-        width: root.appConfig.orientation === "landscape" ? root.height : root.width
-        height: root.appConfig.orientation === "landscape" ? root.width : root.height
-        rotation: root.appConfig.orientation === "landscape" ? 90 : 0
+        width: displayOrientation.rotated ? root.height : root.width
+        height: displayOrientation.rotated ? root.width : root.height
+        rotation: displayOrientation.rotation
         TodayView {
             id: todayView
             anchors.fill: parent
