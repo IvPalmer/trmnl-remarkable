@@ -549,6 +549,9 @@ Rectangle {
                 endpoint.sendMessage(19, JSON.stringify({section: section, rev: rev, action: action, key: key}))
             }
             onCloseRequested: root.showToday(false)
+            onPanelRefreshRequested: {
+                if (!root.requestNativeFullRefresh()) root.fallbackCleanScreen()
+            }
         }
     }
 

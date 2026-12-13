@@ -35,12 +35,18 @@ Rectangle {
     signal refreshRequested()
     signal actionRequested(string section, real rev, string action, string key)
     signal closeRequested()
+    signal panelRefreshRequested()
 
     function apply(data) {
         view.configured = data.configured !== false
         view.problem = data.problem || ""
         view.refreshing = !!data.refreshing
         view.sections = data.sections || []
+        // The opening refresh can finish before the network result arrives.
+        // Refresh again once the final data (or error/cache) has drawn, but
+        // never flash the dashboard for a Today result received in background.
+        panelRefreshDelay.stop()
+        if (view.visible && !view.refreshing) panelRefreshDelay.restart()
     }
     // Message 110. The answer belongs to the sheet on screen only if that
     // sheet is the one the action was started from.
@@ -158,6 +164,7 @@ Rectangle {
 
     // Leaving the view closes any sheet, so it never reopens on stale data.
     onVisibleChanged: {
+        panelRefreshDelay.stop()
         view.closeSheet()
         view.notice = ""
     }
@@ -167,6 +174,11 @@ Rectangle {
     MouseArea { anchors.fill: parent }
 
     Timer { id: noticeTimer; interval: 5000; onTriggered: view.notice = "" }
+    Timer {
+        id: panelRefreshDelay
+        interval: 140
+        onTriggered: { if (view.visible) view.panelRefreshRequested() }
+    }
 
     Rectangle {
         id: header
