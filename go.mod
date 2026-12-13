@@ -1,6 +1,6 @@
 module trmnl-remarkable
 
-go 1.26.11
+go 1.26.12
 
 require (
 	golang.org/x/crypto v0.56.0
