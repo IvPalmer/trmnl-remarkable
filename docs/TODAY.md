@@ -94,6 +94,10 @@ This page describes the code as it is. The tests are beside it, in
   for five seconds. Leaving the view closes the sheet.
 - The footer has Refresh and Dashboard (back), and says "Refreshing…" while a
   fetch runs. Refresh is disabled while one does.
+- After a fetch finishes, Today requests a full panel refresh with a 140 ms
+  settle delay for the new content, including cached/offline and setup errors.
+  Back-to-back results share one refresh; leaving Today cancels it. Results
+  received while Today is hidden do not flash the dashboard.
 
 ## How it fits together
 
