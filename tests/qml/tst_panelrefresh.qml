@@ -18,15 +18,15 @@ TestCase {
         return {refreshMode: 0, requestFullRefresh: function() { calls++ }}
     }
     function test_qml_signal_on_sibling_controller() {
-        var native = createTemporaryObject(nativeController, this)
-        verify(native)
-        verify(PanelRefresh.request({children: [native]}))
+        var nativeItem = createTemporaryObject(nativeController, this)
+        verify(nativeItem)
+        verify(PanelRefresh.request({children: [nativeItem]}))
         compare(calls, 1)
     }
     function test_qml_signal_on_ancestor_controller() {
-        var native = createTemporaryObject(nativeController, this)
-        verify(native)
-        verify(PanelRefresh.request({parent: native}))
+        var nativeItem = createTemporaryObject(nativeController, this)
+        verify(nativeItem)
+        verify(PanelRefresh.request({parent: nativeItem}))
         compare(calls, 1)
     }
     function test_sibling_controller() {
