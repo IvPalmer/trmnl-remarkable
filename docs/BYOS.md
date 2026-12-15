@@ -204,3 +204,23 @@ chain, even if a later hop comes back to the original origin.
 This lets a server keep its rendered images behind the same key as the API
 without leaking the key to a CDN or any other host an image URL may point to.
 A server that serves images without authentication is unaffected.
+
+## Dashboard panel refresh
+
+Every image message arms `DashboardRefresh`. Ready or Error starts a 140 ms
+settle delay before requesting AppLoad's native full refresh. A load still
+pending after four seconds gets a watchdog cleanup; a later Ready still gets
+its own cleanup. A new Loading during settling cancels the pending cleanup.
+The native controller may be a sibling or an ancestor of the loaded app. If
+it is absent or its call throws, the black/white visual cleanup is used.
+
+The settle delay is a timing heuristic, not a scene-graph paint acknowledgment
+or proof that the physical panel completed its waveform. Software tests and
+mirror captures cannot establish that physical ghosting is gone. Confirm the
+calendar transition on the panel after an authorized installation, including
+Auto orientation, portrait/landscape, and native and fallback cleanup.
+
+`tests/qml/tst_calendartransition.qml` exercises an asynchronous 2160×1620
+synthetic calendar image and orientation changes. Running that test with `-v2`
+saves before/calendar stills under `/tmp/remarkable-876-*.png`; these are local
+software renders, not captures of a live cloud calendar or the e-ink panel.

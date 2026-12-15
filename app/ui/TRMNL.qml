@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick 2.5
 import QtQuick.Controls 2.5
 import net.asivery.AppLoad 1.0
+import "PanelRefresh.js" as PanelRefresh
 
 Rectangle {
     id: root
@@ -147,24 +148,9 @@ Rectangle {
         // qmllint enable missing-property
     }
     function requestNativeFullRefresh() {
-        // AppLoad owns the framebuffer controller above this loaded component.
-        // Its signal is the same full-panel refresh used by the five-finger
-        // cleanup gesture. Locate it without depending on private object IDs.
-        var cursor = root.parent
-        for (var depth = 0; cursor && depth < 8; ++depth) {
-            var children = cursor.children || []
-            for (var i = 0; i < children.length; ++i) {
-                var candidate = children[i]
-                if (candidate && candidate.requestFullRefresh !== undefined
-                        && candidate.refreshMode !== undefined) {
-                    candidate.requestFullRefresh()
-                    return true
-                }
-            }
-            cursor = cursor.parent
-        }
-        return false
+        return PanelRefresh.request(root.parent)
     }
+
     function cleanScreen() {
         panelRefreshDelay.restart()
     }
