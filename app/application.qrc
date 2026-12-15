@@ -1,6 +1,7 @@
 <RCC>
   <qresource>
     <file>ui/TRMNL.qml</file>
+    <file>ui/PanelRefresh.js</file>
     <file>ui/TodayView.qml</file>
     <file>ui/TapOverlay.qml</file>
     <file>ui/TapSheet.qml</file>

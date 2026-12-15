@@ -1,17 +1,19 @@
 import QtQuick 2.5
 
-// remarkable-ai: one full e-ink refresh per dashboard image, once the image
-// has drawn. The dashboard Image loads asynchronously, and on the tablet a
+// remarkable-ai: request e-ink cleanup after each dashboard image settles.
+// The dashboard Image loads asynchronously, and on the tablet a
 // 2160×1620 PNG takes several hundred milliseconds to decode. A refresh fired
 // on a fixed timer after the source changed landed while the old picture was
 // still up; the new one was then painted with the fast partial waveform over
 // it, leaving the previous dashboard as a ghost under the new one.
 //
 // The owner sets the Image's source, then calls `arm()`. `refresh` is emitted
-// `settleDelay` ms after the Image reports Ready (or Error), so the scene graph
-// has drawn the frame first. If neither comes within `fallbackDelay` ms, it is
-// emitted anyway, so a page that never finishes still gets one refresh. Each
-// `arm()` gives exactly one `refresh`; arming again before it fires starts over.
+// `settleDelay` ms after the Image reports Ready (or Error), allowing time
+// for the scene graph to draw (this delay is not a paint acknowledgment).
+// If neither comes within `fallbackDelay` ms, it is emitted anyway, so a
+// page that never finishes still gets one refresh.
+// `arm()` coalesces pending refreshes. A watchdog refresh does not consume a
+// late Ready: the final image still needs its own cleanup after it loads.
 Item {
     id: gate
 
@@ -19,7 +21,7 @@ Item {
     property int status: Image.Null
     property int settleDelay: 140
     property int fallbackDelay: 4000
-    // True from `arm()` until the image is drawn or the fallback runs out.
+    // Waiting for the final image, even after the one-shot watchdog refresh.
     property bool armed: false
 
     signal refresh()
@@ -37,12 +39,21 @@ Item {
         settle.restart()
     }
 
-    onStatusChanged: check()
+    onStatusChanged: {
+        // A replacement can begin loading during the settle delay. Do not
+        // clean the old frame and consume the new image's refresh.
+        if (status === Image.Loading && settle.running) {
+            settle.stop()
+            armed = true
+            fallback.restart()
+        }
+        check()
+    }
 
     Timer { id: settle; interval: gate.settleDelay; onTriggered: gate.refresh() }
     Timer {
         id: fallback
         interval: gate.fallbackDelay
-        onTriggered: { gate.armed = false; settle.restart() }
+        onTriggered: settle.restart()
     }
 }
