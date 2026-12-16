@@ -227,6 +227,9 @@ lookup records ancestor depth, controller mode, active/visible flags and whether
 the signal was emitted or visual cleanup was selected. No image paths, URLs,
 image contents or backend payloads are logged. The mode is AppLoad's numeric
 controller mode, not confirmation of the waveform used by the system.
+AppLoad's XOVI handler forwards the signal to `ghostBuster.forceClearNow`;
+its framebuffer item can be inactive/hidden when the application uses QML
+instead of a framebuffer client. Those flags alone do not establish a failure.
 
 AppLoad's `requestFullRefresh` is a signal. Returning from it proves emission
 without an exception, not that its system handler ran or that the panel cleaned.
