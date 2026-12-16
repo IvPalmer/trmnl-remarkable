@@ -220,6 +220,23 @@ mirror captures cannot establish that physical ghosting is gone. Confirm the
 calendar transition on the panel after an authorized installation, including
 Auto orientation, portrait/landscape, and native and fallback cleanup.
 
+For persistent ghosting, filter the xochitl journal for `TRMNL panel:`. Each
+image message gets a sequence number, status transitions and elapsed milliseconds;
+cleanup records Ready/Error/watchdog, image/window dimensions and rotation. Native
+lookup records ancestor depth, controller mode, active/visible flags and whether
+the signal was emitted or visual cleanup was selected. No image paths, URLs,
+image contents or backend payloads are logged. The mode is AppLoad's numeric
+controller mode, not confirmation of the waveform used by the system.
+
+AppLoad's `requestFullRefresh` is a signal. Returning from it proves emission
+without an exception, not that its system handler ran or that the panel cleaned.
+The trace deliberately says `completion unacknowledged`. A Ready event plus the
+settle timer also does not acknowledge scene-graph paint. Keep the incident open
+if those events succeed but a physical shadow remains; correlate the request
+with system refresh diagnostics and physical observation before changing waveform
+or timing. A cloud calendar image is needed for that acceptance: the synthetic
+fixture below only exercises the software transition.
+
 `tests/qml/tst_calendartransition.qml` exercises an asynchronous 2160×1620
 synthetic calendar image and orientation changes. Running that test with `-v2`
 saves before/calendar stills under `/tmp/remarkable-876-*.png`; these are local

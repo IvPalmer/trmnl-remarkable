@@ -23,10 +23,16 @@ Item {
     property int fallbackDelay: 4000
     // Waiting for the final image, even after the one-shot watchdog refresh.
     property bool armed: false
+    property int sequence: 0
+    property double armedAt: 0
+    property string reason: ""
 
     signal refresh()
 
     function arm() {
+        sequence++
+        armedAt = Date.now()
+        console.log("TRMNL panel: image armed seq=" + sequence + " status=" + status)
         armed = true
         settle.stop()
         fallback.restart()
@@ -36,10 +42,14 @@ Item {
         if (!armed || (status !== Image.Ready && status !== Image.Error)) return
         armed = false
         fallback.stop()
+        reason = status === Image.Ready ? "ready" : "error"
         settle.restart()
     }
 
     onStatusChanged: {
+        if (armed || settle.running)
+            console.log("TRMNL panel: image status seq=" + sequence + " status=" + status
+                        + " elapsed_ms=" + (Date.now() - armedAt))
         // A replacement can begin loading during the settle delay. Do not
         // clean the old frame and consume the new image's refresh.
         if (status === Image.Loading && settle.running) {
@@ -50,10 +60,21 @@ Item {
         check()
     }
 
-    Timer { id: settle; interval: gate.settleDelay; onTriggered: gate.refresh() }
+    Timer {
+        id: settle
+        interval: gate.settleDelay
+        onTriggered: {
+            console.log("TRMNL panel: cleanup seq=" + gate.sequence + " reason=" + gate.reason
+                        + " status=" + gate.status + " elapsed_ms=" + (Date.now() - gate.armedAt))
+            gate.refresh()
+        }
+    }
     Timer {
         id: fallback
         interval: gate.fallbackDelay
-        onTriggered: settle.restart()
+        onTriggered: {
+            gate.reason = "watchdog"
+            settle.restart()
+        }
     }
 }
