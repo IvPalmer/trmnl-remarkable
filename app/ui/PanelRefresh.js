@@ -14,15 +14,21 @@ function request(parent) {
             if (candidate && typeof candidate.requestFullRefresh === "function"
                     && candidate.refreshMode !== undefined) {
                 try {
+                    console.log("TRMNL panel: native candidate depth=" + depth
+                                + " mode=" + candidate.refreshMode
+                                + " active=" + candidate.active + " visible=" + candidate.visible)
                     candidate.requestFullRefresh()
+                    // This is a QML signal, not a completion acknowledgment.
+                    console.log("TRMNL panel: native signal emitted; completion unacknowledged")
                     return true
                 } catch (error) {
-                    console.warn("Native panel refresh failed; using visual cleanup")
+                    console.warn("TRMNL panel: native signal failed; using visual cleanup")
                     return false
                 }
             }
         }
         cursor = cursor.parent
     }
+    console.warn("TRMNL panel: native controller absent; using visual cleanup")
     return false
 }

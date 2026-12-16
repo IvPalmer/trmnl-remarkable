@@ -155,6 +155,7 @@ Rectangle {
         panelRefreshDelay.restart()
     }
     function fallbackCleanScreen() {
+        console.log("TRMNL panel: visual cleanup started")
         cleaningPhase = 1
         cleaningFlashTimer.restart()
     }
@@ -440,7 +441,12 @@ Rectangle {
         DashboardRefresh {
             id: dashboardRefresh
             status: dashboard.status
-            onRefresh: { if (!root.requestNativeFullRefresh()) root.fallbackCleanScreen() }
+            onRefresh: {
+                console.log("TRMNL panel: dashboard geometry source=" + dashboard.sourceSize.width
+                            + "x" + dashboard.sourceSize.height + " view=" + root.width + "x" + root.height
+                            + " rotation=" + displayOrientation.rotation + " visible=" + root.visible)
+                if (!root.requestNativeFullRefresh()) root.fallbackCleanScreen()
+            }
         }
 
         // remarkable-ai: tap regions over the painted image, same box and fill
